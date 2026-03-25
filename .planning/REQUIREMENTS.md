@@ -27,8 +27,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### macOS App
 
-- [ ] **APP-01**: App runs as a menubar background app with no dock icon
-- [ ] **APP-02**: App launches automatically at macOS login
+- [x] **APP-01**: App runs as a menubar background app with no dock icon
+- [x] **APP-02**: App launches automatically at macOS login
 - [ ] **APP-03**: App recalculates pending meeting timers after macOS wake from sleep
 - [ ] **APP-04**: User can configure quiet hours during which no notifications are shown
 - [ ] **APP-05**: App stores OAuth tokens securely using Electron safeStorage (macOS Keychain)
@@ -36,8 +36,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Infrastructure
 
 - [ ] **INFRA-01**: Technical spike validates zoommtg:// deep link behavior (auto-join, Zoom not running, already in call)
-- [ ] **INFRA-02**: App is code-signed and notarized for macOS distribution
-- [ ] **INFRA-03**: App is packaged as a downloadable .dmg installer
+- [x] **INFRA-02**: App is code-signed and notarized for macOS distribution
+- [x] **INFRA-03**: App is packaged as a downloadable .dmg installer
 
 ## v2 Requirements
 
@@ -96,14 +96,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TRIG-03 | Phase 3 | Pending |
 | TRIG-04 | Phase 4 | Pending |
 | TRIG-05 | Phase 4 | Pending |
-| APP-01 | Phase 1 | Pending |
-| APP-02 | Phase 1 | Pending |
+| APP-01 | Phase 1 | Complete |
+| APP-02 | Phase 1 | Complete |
 | APP-03 | Phase 3 | Pending |
 | APP-04 | Phase 4 | Pending |
 | APP-05 | Phase 1 | Pending |
 | INFRA-01 | Phase 1 | Pending |
-| INFRA-02 | Phase 1 | Pending |
-| INFRA-03 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Complete |
+| INFRA-03 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 20 total

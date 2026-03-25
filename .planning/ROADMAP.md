@@ -29,9 +29,9 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The app launches automatically after macOS login without any user action
   4. Clicking a zoommtg:// deep link (manually constructed) opens Zoom and joins a meeting with one click
   5. OAuth tokens written via electron.safeStorage persist across app restarts and are unreadable without the app
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold Electron project and build menubar app skeleton with tray, dock hiding, login item
+- [x] 01-01-PLAN.md — Scaffold Electron project and build menubar app skeleton with tray, dock hiding, login item
 - [ ] 01-02-PLAN.md — Core modules (safeStorage, deep link, store, IPC) with tests and zoommtg:// spike validation
 
 ### Phase 2: Calendar Integration
@@ -76,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/2 | Planning complete | - |
+| 1. Foundation | 1/2 | In Progress|  |
 | 2. Calendar Integration | 0/? | Not started | - |
 | 3. Meeting Trigger | 0/? | Not started | - |
 | 4. UX Polish | 0/? | Not started | - |
