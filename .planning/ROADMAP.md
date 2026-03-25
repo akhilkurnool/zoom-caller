@@ -44,7 +44,11 @@ Plans:
   3. A calendar event containing a Zoom URL in its description, location, or conferenceData is recognized as a Zoom meeting
   4. A meeting that is cancelled or rescheduled in Google Calendar is reflected in the app's queue within one sync cycle (5 minutes)
   5. User can disable specific calendars so events from those calendars do not trigger rings
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 02-01-PLAN.md — Install dependencies, extend types, and implement Zoom URL extractor with TDD
+- [ ] 02-02-PLAN.md — Google OAuth PKCE flow, GCal client, and calendar sync engine
+- [ ] 02-03-PLAN.md — Settings window, account/calendar management UI, and menubar popup update
 **UI hint**: yes
 
 ### Phase 3: Meeting Trigger
@@ -77,6 +81,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-03-25 |
-| 2. Calendar Integration | 0/? | Not started | - |
+| 2. Calendar Integration | 0/3 | Planned | - |
 | 3. Meeting Trigger | 0/? | Not started | - |
 | 4. UX Polish | 0/? | Not started | - |
