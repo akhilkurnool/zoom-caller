@@ -84,32 +84,32 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CAL-01 | - | Pending |
-| CAL-02 | - | Pending |
-| CAL-03 | - | Pending |
-| CAL-04 | - | Pending |
-| CAL-05 | - | Pending |
-| CAL-06 | - | Pending |
-| CAL-07 | - | Pending |
-| TRIG-01 | - | Pending |
-| TRIG-02 | - | Pending |
-| TRIG-03 | - | Pending |
-| TRIG-04 | - | Pending |
-| TRIG-05 | - | Pending |
-| APP-01 | - | Pending |
-| APP-02 | - | Pending |
-| APP-03 | - | Pending |
-| APP-04 | - | Pending |
-| APP-05 | - | Pending |
-| INFRA-01 | - | Pending |
-| INFRA-02 | - | Pending |
-| INFRA-03 | - | Pending |
+| CAL-01 | Phase 2 | Pending |
+| CAL-02 | Phase 2 | Pending |
+| CAL-03 | Phase 2 | Pending |
+| CAL-04 | Phase 2 | Pending |
+| CAL-05 | Phase 2 | Pending |
+| CAL-06 | Phase 2 | Pending |
+| CAL-07 | Phase 2 | Pending |
+| TRIG-01 | Phase 3 | Pending |
+| TRIG-02 | Phase 3 | Pending |
+| TRIG-03 | Phase 3 | Pending |
+| TRIG-04 | Phase 4 | Pending |
+| TRIG-05 | Phase 4 | Pending |
+| APP-01 | Phase 1 | Pending |
+| APP-02 | Phase 1 | Pending |
+| APP-03 | Phase 3 | Pending |
+| APP-04 | Phase 4 | Pending |
+| APP-05 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
 
 **Coverage:**
 - v1 requirements: 20 total
-- Mapped to phases: 0
-- Unmapped: 20
+- Mapped to phases: 20
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-25*
-*Last updated: 2026-03-25 after initial definition*
+*Last updated: 2026-03-25 after roadmap creation*
