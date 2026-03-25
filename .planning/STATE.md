@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-03-25T08:06:01.280Z"
+stopped_at: "Checkpoint: Task 4 INFRA-01 spike validation in 01-02-PLAN.md"
+last_updated: "2026-03-25T08:11:12.936Z"
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -47,6 +47,7 @@ Plan: 2 of 2
 
 *Updated after each plan completion*
 | Phase 01 P01 | 15 | 2 tasks | 14 files |
+| Phase 01 P02 | 3 | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,8 @@ Recent decisions affecting current work:
 - [Phase 01]: menubar installed with --legacy-peer-deps (peer dep <35 outdated, functionally compatible with Electron 35)
 - [Phase 01]: Dual dock suppression: app.dock.hide() in dev + LSUIElement extendInfo in electron-builder for packaged builds
 - [Phase 01]: electron-store JSON chosen over SQLite for Phase 1 non-secret persistence (D-12) — deferred until Phase 2+ complex queries
+- [Phase 01]: Pure function design for buildZoomUrl enables unit testing without Electron mock complexity
+- [Phase 01]: registerIpcHandlers() centralizes all IPC registration — called inside mb.on('ready') to ensure app fully initialized
 
 ### Pending Todos
 
@@ -75,6 +78,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T08:06:01.259Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-03-25T08:11:04.335Z
+Stopped at: Checkpoint: Task 4 INFRA-01 spike validation in 01-02-PLAN.md
 Resume file: None
