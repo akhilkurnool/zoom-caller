@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Electron scaffold, notarization pipeline, and zoommtg:// spike validate the entire approach (completed 2026-03-25)
 - [x] **Phase 2: Calendar Integration** - Google OAuth, incremental sync, and Zoom link extraction feed the meeting queue (completed 2026-03-25)
-- [ ] **Phase 3: Meeting Trigger** - Scheduler fires macOS notifications at meeting time with one-click zoommtg:// join
+- [ ] **Phase 3: Meeting Trigger** - Scheduler fires custom floating call panel at meeting time with one-click zoommtg:// join
 - [ ] **Phase 4: UX Polish** - Snooze, conflict detection, quiet hours, settings UI, and distribution packaging
 
 ## Phase Details
@@ -52,15 +52,19 @@ Plans:
 **UI hint**: yes
 
 ### Phase 3: Meeting Trigger
-**Goal**: The app rings the user at the exact scheduled meeting start time and they can join Zoom with one click
+**Goal**: The app rings the user at the exact scheduled meeting start time via a custom floating call panel and they can join Zoom with one click
 **Depends on**: Phase 2
 **Requirements**: TRIG-01, TRIG-02, TRIG-03, APP-03
 **Success Criteria** (what must be TRUE):
-  1. At the scheduled meeting start time, a macOS notification appears showing the meeting title and organizer name
-  2. Clicking the notification opens Zoom and joins the correct meeting via zoommtg:// without any further user action
+  1. At the scheduled meeting start time, a custom floating call panel appears showing the meeting title and organizer name
+  2. Clicking Accept on the call panel opens Zoom and joins the correct meeting via zoommtg:// without any further user action
   3. If the Mac sleeps through a meeting start time and wakes afterward, the scheduler correctly handles the missed trigger (no false ring, no crash)
   4. A meeting rescheduled between sync cycles fires at the new time, not the old one
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 03-01-PLAN.md — Scheduler engine, call panel BrowserWindow, sleep/wake recovery, IPC wiring
+- [ ] 03-02-PLAN.md — Call panel renderer UI (React), ringtone audio, electron-vite config, end-to-end verification
+**UI hint**: yes
 
 ### Phase 4: UX Polish
 **Goal**: Users can configure how the app behaves and the experience feels complete enough to share with others
@@ -82,5 +86,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-03-25 |
 | 2. Calendar Integration | 3/3 | Complete   | 2026-03-25 |
-| 3. Meeting Trigger | 0/? | Not started | - |
+| 3. Meeting Trigger | 0/2 | Planning complete | - |
 | 4. UX Polish | 0/? | Not started | - |
