@@ -43,3 +43,11 @@ export interface ZoomMeetingInfo {
   meetingId: string;    // numeric ID or personal link slug
   password?: string;
 }
+
+export interface CallPanelPayload {
+  meetingId: string;
+  title: string;
+  organizer: string;
+  startTime: string;  // stringified timestamp for URL params
+  password: string;
+}
