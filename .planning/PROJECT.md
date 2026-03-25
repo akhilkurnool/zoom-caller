@@ -15,6 +15,11 @@ Every scheduled Zoom meeting rings you like a phone call at the exact start time
 - ✓ App runs as a background service (menubar app on macOS) — Phase 1
 - ✓ zoommtg:// deep link mechanism validated as join approach — Phase 1
 - ✓ Secure OAuth token storage via electron safeStorage — Phase 1
+- ✓ Google Calendar OAuth integration with PKCE — Phase 2
+- ✓ Incremental calendar sync with per-calendar syncTokens — Phase 2
+- ✓ Zoom meeting link extraction from calendar events — Phase 2
+- ✓ Multi-account Google Calendar support — Phase 2
+- ✓ Per-calendar filtering with settings window — Phase 2
 
 ### Active
 
@@ -79,4 +84,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-25 after Phase 1 completion*
+*Last updated: 2026-03-25 after Phase 2 completion*
