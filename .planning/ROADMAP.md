@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Phase Details
 
 ### Phase 1: Foundation
-**Goal**: A notarized, distributable menubar app skeleton exists and the zoommtg:// join mechanism is validated as the core approach
+**Goal**: A menubar app skeleton with validated zoommtg:// join mechanism and secure token storage, ready for calendar integration (signing/notarization deferred per D-07/D-09)
 **Depends on**: Nothing (first phase)
 **Requirements**: INFRA-01, INFRA-02, INFRA-03, APP-01, APP-02, APP-05
 **Success Criteria** (what must be TRUE):
@@ -29,7 +29,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The app launches automatically after macOS login without any user action
   4. Clicking a zoommtg:// deep link (manually constructed) opens Zoom and joins a meeting with one click
   5. OAuth tokens written via electron.safeStorage persist across app restarts and are unreadable without the app
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md — Scaffold Electron project and build menubar app skeleton with tray, dock hiding, login item
+- [ ] 01-02-PLAN.md — Core modules (safeStorage, deep link, store, IPC) with tests and zoommtg:// spike validation
 
 ### Phase 2: Calendar Integration
 **Goal**: Users can connect their Google Calendar and the app maintains a live, accurate queue of upcoming Zoom meetings
@@ -73,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/2 | Planning complete | - |
 | 2. Calendar Integration | 0/? | Not started | - |
 | 3. Meeting Trigger | 0/? | Not started | - |
 | 4. UX Polish | 0/? | Not started | - |
