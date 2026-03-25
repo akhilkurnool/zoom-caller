@@ -20,4 +20,21 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // App
   quit: () => ipcRenderer.send('app:quit'),
+
+  // Calendar sync (D-08)
+  syncNow: () => ipcRenderer.invoke('calendar:sync-now'),
+  getMeetings: () => ipcRenderer.invoke('calendar:get-meetings'),
+
+  // Account management (D-12, CAL-07)
+  connectGoogle: () => ipcRenderer.invoke('account:connect-google'),
+  getAccounts: () => ipcRenderer.invoke('account:get-all'),
+  removeAccount: (email: string) => ipcRenderer.invoke('account:remove', email),
+
+  // Calendar filtering (CAL-06)
+  getCalendars: () => ipcRenderer.invoke('calendar:get-all'),
+  setCalendarEnabled: (calendarId: string, enabled: boolean) =>
+    ipcRenderer.invoke('calendar:set-enabled', calendarId, enabled),
+
+  // Settings window
+  openSettings: () => ipcRenderer.send('settings:open'),
 });
