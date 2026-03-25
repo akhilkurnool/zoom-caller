@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Phase complete — ready for verification
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-03-25T09:43:37.173Z"
+stopped_at: Completed 02-03-PLAN.md — Phase 02 calendar-integration fully verified end-to-end
+last_updated: "2026-03-25T11:22:19.615Z"
 progress:
   total_phases: 4
   completed_phases: 2
@@ -51,6 +51,7 @@ Plan: 3 of 3
 | Phase 02 P01 | 10 | 2 tasks | 6 files |
 | Phase 02 P02 | 5 | 2 tasks | 7 files |
 | Phase 02 P03 | 10 | 2 tasks | 10 files |
+| Phase 02 P03 | 90 | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,10 @@ Recent decisions affecting current work:
 - [Phase 02]: syncTokens stored via safeStorage for consistency with other token storage
 - [Phase 02]: Settings window uses singleton pattern (focus-or-create) to prevent multiple windows opening
 - [Phase 02]: Menubar popup filters meetings to next 2h + 15min-past window to avoid stale entries cluttering the list
+- [Phase 02]: PKCE replaced pkce-challenge (ESM-only) with Node crypto built-ins — no new dependency needed
+- [Phase 02]: CalendarsTab uses local state + Save button instead of per-toggle immediate IPC to avoid sync storms
+- [Phase 02]: Per-calendar syncTokens keyed by calendarId allow independent incremental sync per calendar
+- [Phase 02]: 410 Gone handler retries full sync immediately (same call) instead of deferring to next interval
 
 ### Pending Todos
 
@@ -89,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T09:43:37.152Z
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-03-25T11:22:19.589Z
+Stopped at: Completed 02-03-PLAN.md — Phase 02 calendar-integration fully verified end-to-end
 Resume file: None
