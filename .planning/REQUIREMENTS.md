@@ -19,9 +19,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Meeting Trigger
 
-- [ ] **TRIG-01**: App shows a macOS notification at the exact scheduled meeting start time
-- [ ] **TRIG-02**: User can join the meeting with one click on the notification via zoommtg:// deep link
-- [ ] **TRIG-03**: Notification displays meeting title and organizer name
+- [x] **TRIG-01**: App shows a macOS notification at the exact scheduled meeting start time
+- [x] **TRIG-02**: User can join the meeting with one click on the notification via zoommtg:// deep link
+- [x] **TRIG-03**: Notification displays meeting title and organizer name
 - [ ] **TRIG-04**: User can snooze a notification and be re-notified after a configurable delay (1, 2, 5 minutes)
 - [ ] **TRIG-05**: User can configure behavior when already in a Zoom call (still ring, skip, or snooze)
 
@@ -29,7 +29,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **APP-01**: App runs as a menubar background app with no dock icon
 - [x] **APP-02**: App launches automatically at macOS login
-- [ ] **APP-03**: App recalculates pending meeting timers after macOS wake from sleep
+- [x] **APP-03**: App recalculates pending meeting timers after macOS wake from sleep
 - [ ] **APP-04**: User can configure quiet hours during which no notifications are shown
 - [x] **APP-05**: App stores OAuth tokens securely using Electron safeStorage (macOS Keychain)
 
@@ -91,14 +91,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CAL-05 | Phase 2 | Complete |
 | CAL-06 | Phase 2 | Complete |
 | CAL-07 | Phase 2 | Complete |
-| TRIG-01 | Phase 3 | Pending |
-| TRIG-02 | Phase 3 | Pending |
-| TRIG-03 | Phase 3 | Pending |
+| TRIG-01 | Phase 3 | Complete |
+| TRIG-02 | Phase 3 | Complete |
+| TRIG-03 | Phase 3 | Complete |
 | TRIG-04 | Phase 4 | Pending |
 | TRIG-05 | Phase 4 | Pending |
 | APP-01 | Phase 1 | Complete |
 | APP-02 | Phase 1 | Complete |
-| APP-03 | Phase 3 | Pending |
+| APP-03 | Phase 3 | Complete |
 | APP-04 | Phase 4 | Pending |
 | APP-05 | Phase 1 | Complete |
 | INFRA-01 | Phase 1 | Complete |

@@ -15,13 +15,13 @@ export function registerIpcHandlers(): void {
   });
 
   // Call panel actions (TRIG-02, D-03, D-04, D-08)
-  ipcMain.handle('call-panel:accept', async (_event, meetingId: string, password?: string) => {
+  ipcMain.handle('call-panel:accept', async (_event, eventId: string, meetingId: string, password?: string) => {
     await joinMeeting(meetingId, password);
-    closePanelForMeeting(meetingId);
+    closePanelForMeeting(eventId);
   });
 
-  ipcMain.handle('call-panel:decline', (_event, meetingId: string) => {
-    closePanelForMeeting(meetingId);
+  ipcMain.handle('call-panel:decline', (_event, eventId: string) => {
+    closePanelForMeeting(eventId);
   });
 
   // Token management (APP-05)

@@ -1,18 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 import './CallPanel.css';
+import ringtoneUrl from './ringtone.wav';
 
 declare global {
   interface Window {
     electronAPI: {
-      acceptMeeting: (meetingId: string, password?: string) => Promise<void>;
-      declineMeeting: (meetingId: string) => Promise<void>;
+      acceptMeeting: (eventId: string, meetingId: string, password?: string) => Promise<void>;
+      declineMeeting: (eventId: string) => Promise<void>;
     };
   }
 }
 
 export function CallPanel(): React.JSX.Element {
   const params = new URLSearchParams(window.location.search);
-  const meetingId = params.get('meetingId') ?? '';
+  const eventId = params.get('eventId') ?? '';       // calendar event ID for panel tracking
+  const meetingId = params.get('meetingId') ?? '';    // Zoom meeting ID for join
   const password = params.get('password') ?? '';
   const title = params.get('title') ?? 'Zoom Meeting';
   const organizer = params.get('organizer') ?? '';
@@ -41,7 +43,7 @@ export function CallPanel(): React.JSX.Element {
   };
 
   useEffect(() => {
-    const audio = new Audio('./ringtone.mp3');
+    const audio = new Audio(ringtoneUrl);
     audio.loop = true;
     audioRef.current = audio;
     audio.play().catch(() => {
@@ -51,7 +53,7 @@ export function CallPanel(): React.JSX.Element {
     // Auto-dismiss after 60 seconds (D-07)
     timerRef.current = setTimeout(() => {
       stopAudio();
-      window.electronAPI.declineMeeting(meetingId).catch(() => {});
+      window.electronAPI.declineMeeting(eventId).catch(() => {});
     }, 60_000);
 
     return () => {
@@ -65,12 +67,12 @@ export function CallPanel(): React.JSX.Element {
 
   const handleAccept = (): void => {
     dismiss();
-    window.electronAPI.acceptMeeting(meetingId, password).catch(() => {});
+    window.electronAPI.acceptMeeting(eventId, meetingId, password).catch(() => {});
   };
 
   const handleDecline = (): void => {
     dismiss();
-    window.electronAPI.declineMeeting(meetingId).catch(() => {});
+    window.electronAPI.declineMeeting(eventId).catch(() => {});
   };
 
   return (

@@ -20,7 +20,7 @@ export function createCallPanelWindow(
 
   const win = new BrowserWindow({
     width: 360,
-    height: 180,
+    height: 240,
     frame: false,
     transparent: false,
     alwaysOnTop: true,
@@ -29,7 +29,7 @@ export function createCallPanelWindow(
     focusable: false,      // Do NOT steal focus (research Pitfall 3)
     hasShadow: true,
     resizable: false,
-    movable: false,
+    movable: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -43,7 +43,7 @@ export function createCallPanelWindow(
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
   // Center horizontally, upper quarter vertically; stack additional panels below (D-05)
-  const offset = panelOffset * 190;
+  const offset = panelOffset * 250;
   win.setPosition(
     Math.round(width / 2 - 180),    // center x (window width 360)
     Math.round(height * 0.25) + offset
@@ -51,7 +51,8 @@ export function createCallPanelWindow(
 
   // Pass meeting data as URL query params (Approach A from research — TRIG-03)
   const params = new URLSearchParams({
-    meetingId: meeting.zoomMeetingId,
+    eventId: meeting.id,                   // calendar event ID — used by scheduler to track panels
+    meetingId: meeting.zoomMeetingId,      // Zoom meeting ID — used for zoommtg:// join
     title: meeting.title,
     organizer: meeting.organizer,
     startTime: String(meeting.startTime),
