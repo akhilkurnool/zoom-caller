@@ -11,8 +11,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **CAL-01**: User can authorize Google Calendar read access via OAuth PKCE flow
 - [ ] **CAL-02**: App syncs calendar events incrementally using Google Calendar syncToken
-- [ ] **CAL-03**: App detects Zoom meeting links in event description, location, and conferenceData fields
-- [ ] **CAL-04**: App extracts meeting ID and password from Zoom URLs (zoom.us/j/, zoom.us/my/, zoomgov.com/j/)
+- [x] **CAL-03**: App detects Zoom meeting links in event description, location, and conferenceData fields
+- [x] **CAL-04**: App extracts meeting ID and password from Zoom URLs (zoom.us/j/, zoom.us/my/, zoomgov.com/j/)
 - [ ] **CAL-05**: App reflects cancelled or updated meetings within one sync cycle
 - [ ] **CAL-06**: User can choose which Google Calendars trigger meeting rings (per-calendar filtering)
 - [ ] **CAL-07**: User can connect multiple Google accounts and sync calendars from each
@@ -86,8 +86,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | CAL-01 | Phase 2 | Pending |
 | CAL-02 | Phase 2 | Pending |
-| CAL-03 | Phase 2 | Pending |
-| CAL-04 | Phase 2 | Pending |
+| CAL-03 | Phase 2 | Complete |
+| CAL-04 | Phase 2 | Complete |
 | CAL-05 | Phase 2 | Pending |
 | CAL-06 | Phase 2 | Pending |
 | CAL-07 | Phase 2 | Pending |
