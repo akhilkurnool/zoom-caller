@@ -31,11 +31,11 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **APP-02**: App launches automatically at macOS login
 - [ ] **APP-03**: App recalculates pending meeting timers after macOS wake from sleep
 - [ ] **APP-04**: User can configure quiet hours during which no notifications are shown
-- [ ] **APP-05**: App stores OAuth tokens securely using Electron safeStorage (macOS Keychain)
+- [x] **APP-05**: App stores OAuth tokens securely using Electron safeStorage (macOS Keychain)
 
 ### Infrastructure
 
-- [ ] **INFRA-01**: Technical spike validates zoommtg:// deep link behavior (auto-join, Zoom not running, already in call)
+- [x] **INFRA-01**: Technical spike validates zoommtg:// deep link behavior (auto-join, Zoom not running, already in call)
 - [x] **INFRA-02**: App is code-signed and notarized for macOS distribution
 - [x] **INFRA-03**: App is packaged as a downloadable .dmg installer
 
@@ -100,8 +100,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | APP-02 | Phase 1 | Complete |
 | APP-03 | Phase 3 | Pending |
 | APP-04 | Phase 4 | Pending |
-| APP-05 | Phase 1 | Pending |
-| INFRA-01 | Phase 1 | Pending |
+| APP-05 | Phase 1 | Complete |
+| INFRA-01 | Phase 1 | Complete |
 | INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Complete |
 

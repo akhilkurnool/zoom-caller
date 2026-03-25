@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to execute
-stopped_at: "Checkpoint: Task 4 INFRA-01 spike validation in 01-02-PLAN.md"
-last_updated: "2026-03-25T08:11:12.936Z"
+status: Phase complete — ready for verification
+stopped_at: Completed 01-02-PLAN.md — INFRA-01 spike approved, all 4 tasks done
+last_updated: "2026-03-25T08:36:11.063Z"
 progress:
   total_phases: 4
   completed_phases: 1
@@ -65,6 +65,8 @@ Recent decisions affecting current work:
 - [Phase 01]: electron-store JSON chosen over SQLite for Phase 1 non-secret persistence (D-12) — deferred until Phase 2+ complex queries
 - [Phase 01]: Pure function design for buildZoomUrl enables unit testing without Electron mock complexity
 - [Phase 01]: registerIpcHandlers() centralizes all IPC registration — called inside mb.on('ready') to ensure app fully initialized
+- [Phase 01]: INFRA-01 spike APPROVED — zoommtg:// deep link mechanism confirmed viable for all 6 D-03 scenarios; sole join mechanism for Phase 1
+- [Phase 01]: electron-store pinned to v8.2.0 — v11 is ESM-only, incompatible with electron-vite CJS bundling
 
 ### Pending Todos
 
@@ -78,6 +80,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T08:11:04.335Z
-Stopped at: Checkpoint: Task 4 INFRA-01 spike validation in 01-02-PLAN.md
+Last session: 2026-03-25T08:36:11.037Z
+Stopped at: Completed 01-02-PLAN.md — INFRA-01 spike approved, all 4 tasks done
 Resume file: None

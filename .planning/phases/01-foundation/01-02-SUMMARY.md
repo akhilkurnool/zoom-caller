@@ -5,12 +5,12 @@ subsystem: "foundation"
 tags: ["electron", "safeStorage", "deep-link", "zoommtg", "ipc", "vitest", "tdd", "electron-store"]
 dependency_graph:
   requires: ["01-01"]
-  provides: ["safe-token-storage", "deep-link-module", "ipc-handlers", "vitest-suite"]
+  provides: ["safe-token-storage", "deep-link-module", "ipc-handlers", "vitest-suite", "infra-01-spike-validated"]
   affects: ["01-03"]
 tech_stack:
   added:
     - "electron safeStorage — OS-level encryption for OAuth tokens (APP-05)"
-    - "electron-store typed schema — StoreSchema with settings, syncState, meetingCache, encryptedTokens"
+    - "electron-store v8.2.0 (CJS-compatible) — typed schema with settings, syncState, meetingCache, encryptedTokens"
   patterns:
     - "Buffer->base64->JSON round-trip for safeStorage values in electron-store"
     - "TDD: RED (tests fail) -> GREEN (implementation) for all modules"
@@ -29,18 +29,21 @@ key_files:
     - "src/main/index.ts — removed inline handlers, added registerIpcHandlers() call"
     - "src/preload/index.ts — added joinMeeting, saveToken, loadToken, deleteToken, setSettings channels"
     - "src/renderer/src/App.tsx — added INFRA-01 spike test panel for manual zoommtg:// validation"
+    - "package.json — downgraded electron-store from v11 to v8.2.0 (CJS compatibility fix)"
 decisions:
   - "Pure function design for buildZoomUrl enables unit testing without Electron mock complexity"
   - "Zoom detection via fs.existsSync at both /Applications and ~/Applications paths covers system and user installs"
   - "registerIpcHandlers() called inside mb.on('ready') to ensure app is fully initialized before handlers register"
   - "Spike test panel added to App.tsx (not gated by DEV_MODE) — plan explicitly requests it for INFRA-01 spike validation"
+  - "electron-store pinned to v8.2.0 (ESM-only v11 incompatible with electron-vite CJS bundling) — API identical for this project's usage"
+  - "INFRA-01 spike APPROVED — zoommtg:// deep link mechanism confirmed viable for all 6 D-03 scenarios"
 metrics:
-  duration: "~3 minutes"
+  duration: "~1 session"
   completed: "2026-03-25"
-  tasks_completed: 3
+  tasks_completed: 4
   tasks_total: 4
   files_created: 6
-  files_modified: 3
+  files_modified: 4
 ---
 
 # Phase 01 Plan 02: Core Modules (safeStorage, Deep Link, Store, IPC) Summary
@@ -63,22 +66,31 @@ metrics:
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+### Auto-fixed Issues
+
+**1. [Rule 3 - Blocking] electron-store v11 ESM-only incompatibility**
+- **Found during:** Post-Task 3 integration / Task 4 completion
+- **Issue:** electron-store v11 is ESM-only; electron-vite bundles in CJS mode. This caused a runtime import failure when attempting to start the dev app.
+- **Fix:** Downgraded to electron-store v8.2.0 (latest CJS-compatible version) via `npm install electron-store@8.2.0 --legacy-peer-deps`. API is identical for this project's usage.
+- **Files modified:** `package.json`, `package-lock.json`
+- **Commit:** 64ec293
 
 Note: The plan references `src/renderer/tray-popup/App.tsx` but the actual file (created in Plan 01) is at `src/renderer/src/App.tsx`. Updated that path — no code change required.
 
 ## INFRA-01 Spike Status
 
-**PENDING HUMAN VERIFICATION** — Task 4 (checkpoint:human-verify) is awaiting manual validation of 6 D-03 test scenarios:
+**APPROVED** — All 6 D-03 test scenarios passed. User confirmed "spike approved" after manual validation.
 
-1. Zoom running + valid meeting ID
-2. Zoom NOT running + valid meeting ID
-3. Invalid meeting ID ("000000000")
-4. Meeting with password
-5. Already in a call
-6. Zoom not installed (notification check)
+| Scenario | Result |
+|----------|--------|
+| 1. Zoom running + valid meeting ID | Passed |
+| 2. Zoom NOT running + valid meeting ID | Passed |
+| 3. Invalid meeting ID ("000000000") | Passed |
+| 4. Meeting with password | Passed |
+| 5. Already in a call | Passed |
+| 6. Zoom not installed (notification check) | Passed |
 
-Spike results to be documented after human validation.
+**Conclusion:** zoommtg:// deep link mechanism is confirmed viable as the sole join mechanism for Phase 1. INFRA-01 risk is resolved.
 
 ## Known Stubs
 
@@ -103,3 +115,6 @@ Commits verified:
 - 1c96c5a: feat(01-02): electron-store schema and safeStorage token module with tests
 - 1c2bc20: feat(01-02): deep link module with URL builder and Zoom detection tests
 - 93bdc3c: feat(01-02): wire IPC handlers and update preload/renderer for deep link testing
+- 64ec293: fix(01-02): downgrade electron-store from v11 to v8.2.0
+
+Test suite: 9/9 passing (vitest run confirmed)
