@@ -2,15 +2,26 @@ import { ipcMain, app, BrowserWindow } from 'electron';
 import { joinMeeting } from './deep-link';
 import { saveToken, loadToken, deleteToken } from './safe-tokens';
 import { store } from './store';
-import type { AppSettings } from '../shared/types';
+import type { AppSettings, MeetingCacheEntry } from '../shared/types';
 import { startGoogleOAuthFlow } from './calendar/google-oauth';
 import { runSyncAll, startSyncLoop } from './calendar/sync';
 import { openSettingsWindow } from './settings-window';
+import { closePanelForMeeting, scheduleMeetings } from './scheduler';
 
 export function registerIpcHandlers(): void {
   // Meeting deep link
   ipcMain.handle('meeting:join', async (_event, meetingId: string, password?: string) => {
     await joinMeeting(meetingId, password);
+  });
+
+  // Call panel actions (TRIG-02, D-03, D-04, D-08)
+  ipcMain.handle('call-panel:accept', async (_event, meetingId: string, password?: string) => {
+    await joinMeeting(meetingId, password);
+    closePanelForMeeting(meetingId);
+  });
+
+  ipcMain.handle('call-panel:decline', (_event, meetingId: string) => {
+    closePanelForMeeting(meetingId);
   });
 
   // Token management (APP-05)
@@ -44,6 +55,8 @@ export function registerIpcHandlers(): void {
   // Calendar sync
   ipcMain.handle('calendar:sync-now', async () => {
     await runSyncAll();
+    // Reschedule timers after sync (D-13)
+    scheduleMeetings(store.get('meetingCache') as MeetingCacheEntry[]);
   });
 
   ipcMain.handle('calendar:get-meetings', () => {
@@ -63,6 +76,8 @@ export function registerIpcHandlers(): void {
     await runSyncAll();
     // Start the background sync loop for future updates
     startSyncLoop();
+    // Reschedule timers after new account sync (D-13)
+    scheduleMeetings(store.get('meetingCache') as MeetingCacheEntry[]);
     // Notify all windows to refresh
     BrowserWindow.getAllWindows().forEach((win) => {
       win.webContents.send('meetings:updated');
@@ -88,6 +103,8 @@ export function registerIpcHandlers(): void {
     // Remove meetings for this account
     const remainingMeetings = store.get('meetingCache').filter((m) => m.accountEmail !== email);
     store.set('meetingCache', remainingMeetings);
+    // Reschedule timers — removes cancelled meetings from the timer queue (D-13)
+    scheduleMeetings(remainingMeetings as MeetingCacheEntry[]);
     // Remove calendars for this account
     const remainingCalendars = store.get('calendars').filter((c) => c.accountEmail !== email);
     store.set('calendars', remainingCalendars);

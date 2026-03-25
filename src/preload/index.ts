@@ -39,6 +39,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Settings window
   openSettings: () => ipcRenderer.send('settings:open'),
 
+  // Call panel actions (Phase 3 — TRIG-02)
+  acceptMeeting: (meetingId: string, password?: string) =>
+    ipcRenderer.invoke('call-panel:accept', meetingId, password),
+  declineMeeting: (meetingId: string) =>
+    ipcRenderer.invoke('call-panel:decline', meetingId),
+
   // Event listeners
   onMeetingsUpdated: (callback: () => void) => {
     ipcRenderer.on('meetings:updated', callback);

@@ -3,6 +3,12 @@ import { createMenubar } from './tray';
 import { registerIpcHandlers } from './ipc-handlers';
 import { startSyncLoop } from './calendar/sync';
 import { store } from './store';
+import { registerSleepWakeHandler, scheduleMeetings } from './scheduler';
+import type { MeetingCacheEntry } from '../shared/types';
+
+// Enable audio autoplay in programmatically-opened BrowserWindows (Pitfall 2)
+// Must be called before app.whenReady()
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // Prevent multiple instances
 const gotTheLock = app.requestSingleInstanceLock();
@@ -30,6 +36,15 @@ app.whenReady().then(() => {
 
     // Register all IPC handlers (meeting, token, settings, app control)
     registerIpcHandlers();
+
+    // Register sleep/wake handler (D-09, D-11, APP-03)
+    registerSleepWakeHandler();
+
+    // Schedule meetings from existing cache on startup
+    const meetings = store.get('meetingCache') as MeetingCacheEntry[];
+    if (meetings.length > 0) {
+      scheduleMeetings(meetings);
+    }
 
     // Start sync loop if accounts already exist (e.g., app restart after OAuth)
     const accounts = store.get('accounts');
