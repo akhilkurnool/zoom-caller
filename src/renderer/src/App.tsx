@@ -39,6 +39,37 @@ export default function App(): React.JSX.Element {
           Quit
         </button>
       </div>
+
+      {/* Spike test panel — INFRA-01 deep link validation */}
+      <div style={{ marginTop: '16px', padding: '8px', background: '#f5f5f5', borderRadius: '4px', fontSize: '11px' }}>
+        <div style={{ fontWeight: 600, marginBottom: '4px', color: '#666' }}>
+          INFRA-01 Spike Test
+        </div>
+        <input
+          type="text"
+          placeholder="Meeting ID"
+          id="spike-meeting-id"
+          style={{ width: '100%', marginBottom: '4px', padding: '4px', fontSize: '11px', boxSizing: 'border-box' }}
+        />
+        <input
+          type="text"
+          placeholder="Password (optional)"
+          id="spike-password"
+          style={{ width: '100%', marginBottom: '4px', padding: '4px', fontSize: '11px', boxSizing: 'border-box' }}
+        />
+        <button
+          onClick={() => {
+            const meetingId = (document.getElementById('spike-meeting-id') as HTMLInputElement)?.value;
+            const password = (document.getElementById('spike-password') as HTMLInputElement)?.value;
+            if (meetingId) {
+              (window as any).electronAPI?.joinMeeting(meetingId, password || undefined);
+            }
+          }}
+          style={{ background: '#2196f3', color: 'white', border: 'none', cursor: 'pointer', padding: '6px 12px', borderRadius: '3px', fontSize: '11px', width: '100%' }}
+        >
+          Join via zoommtg://
+        </button>
+      </div>
     </div>
   );
 }

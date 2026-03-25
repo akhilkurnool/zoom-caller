@@ -1,5 +1,6 @@
-import { app, ipcMain } from 'electron';
+import { app } from 'electron';
 import { createMenubar } from './tray';
+import { registerIpcHandlers } from './ipc-handlers';
 
 // Prevent multiple instances
 const gotTheLock = app.requestSingleInstanceLock();
@@ -24,17 +25,9 @@ app.whenReady().then(() => {
       openAtLogin: true,
       openAsHidden: true,
     });
-  });
 
-  // IPC handlers
-  ipcMain.handle('settings:get', () => {
-    return {
-      launchAtLogin: app.getLoginItemSettings().openAtLogin,
-    };
-  });
-
-  ipcMain.on('app:quit', () => {
-    app.quit();
+    // Register all IPC handlers (meeting, token, settings, app control)
+    registerIpcHandlers();
   });
 });
 
