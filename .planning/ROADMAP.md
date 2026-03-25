@@ -13,7 +13,7 @@ Four phases deliver a macOS menubar app that rings you like a phone call when a 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Electron scaffold, notarization pipeline, and zoommtg:// spike validate the entire approach (completed 2026-03-25)
-- [ ] **Phase 2: Calendar Integration** - Google OAuth, incremental sync, and Zoom link extraction feed the meeting queue
+- [x] **Phase 2: Calendar Integration** - Google OAuth, incremental sync, and Zoom link extraction feed the meeting queue (completed 2026-03-25)
 - [ ] **Phase 3: Meeting Trigger** - Scheduler fires macOS notifications at meeting time with one-click zoommtg:// join
 - [ ] **Phase 4: UX Polish** - Snooze, conflict detection, quiet hours, settings UI, and distribution packaging
 
@@ -44,11 +44,11 @@ Plans:
   3. A calendar event containing a Zoom URL in its description, location, or conferenceData is recognized as a Zoom meeting
   4. A meeting that is cancelled or rescheduled in Google Calendar is reflected in the app's queue within one sync cycle (5 minutes)
   5. User can disable specific calendars so events from those calendars do not trigger rings
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [x] 02-01-PLAN.md — Install dependencies, extend types, and implement Zoom URL extractor with TDD
 - [x] 02-02-PLAN.md — Google OAuth PKCE flow, GCal client, and calendar sync engine
-- [ ] 02-03-PLAN.md — Settings window, account/calendar management UI, and menubar popup update
+- [x] 02-03-PLAN.md — Settings window, account/calendar management UI, and menubar popup update
 **UI hint**: yes
 
 ### Phase 3: Meeting Trigger
@@ -81,6 +81,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete   | 2026-03-25 |
-| 2. Calendar Integration | 2/3 | In Progress|  |
+| 2. Calendar Integration | 3/3 | Complete   | 2026-03-25 |
 | 3. Meeting Trigger | 0/? | Not started | - |
 | 4. UX Polish | 0/? | Not started | - |
