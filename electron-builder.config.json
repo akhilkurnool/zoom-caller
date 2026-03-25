@@ -1,0 +1,23 @@
+{
+  "appId": "com.zoomcaller.app",
+  "productName": "Zoom Caller",
+  "directories": {
+    "output": "release",
+    "buildResources": "resources"
+  },
+  "files": ["out/**/*"],
+  "mac": {
+    "target": "dir",
+    "identity": null,
+    "extendInfo": {
+      "LSUIElement": true,
+      "NSUserNotificationAlertStyle": "alert"
+    }
+  },
+  "dmg": {
+    "contents": [
+      { "x": 130, "y": 220 },
+      { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
+    ]
+  }
+}
