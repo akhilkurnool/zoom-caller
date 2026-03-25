@@ -5,6 +5,7 @@ import { store } from './store';
 import type { AppSettings } from '../shared/types';
 import { startGoogleOAuthFlow } from './calendar/google-oauth';
 import { runSyncAll, startSyncLoop } from './calendar/sync';
+import { openSettingsWindow } from './settings-window';
 
 export function registerIpcHandlers(): void {
   // Meeting deep link
@@ -92,6 +93,6 @@ export function registerIpcHandlers(): void {
 
   // Settings window
   ipcMain.on('settings:open', () => {
-    // Will be implemented in Plan 03
+    openSettingsWindow();
   });
 }

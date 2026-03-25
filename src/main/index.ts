@@ -1,6 +1,8 @@
 import { app } from 'electron';
 import { createMenubar } from './tray';
 import { registerIpcHandlers } from './ipc-handlers';
+import { startSyncLoop } from './calendar/sync';
+import { store } from './store';
 
 // Prevent multiple instances
 const gotTheLock = app.requestSingleInstanceLock();
@@ -28,6 +30,12 @@ app.whenReady().then(() => {
 
     // Register all IPC handlers (meeting, token, settings, app control)
     registerIpcHandlers();
+
+    // Start sync loop if accounts already exist (e.g., app restart after OAuth)
+    const accounts = store.get('accounts');
+    if (accounts.length > 0) {
+      startSyncLoop();
+    }
   });
 });
 
