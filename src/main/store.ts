@@ -1,11 +1,13 @@
 import Store from 'electron-store';
-import type { AppSettings, SyncState, MeetingCacheEntry, TokenStore } from '../shared/types';
+import type { AppSettings, SyncState, MeetingCacheEntry, TokenStore, AccountInfo, CalendarInfo } from '../shared/types';
 
 interface StoreSchema {
   settings: AppSettings;
   syncState: SyncState;
   meetingCache: MeetingCacheEntry[];
   encryptedTokens: TokenStore;
+  accounts: AccountInfo[];
+  calendars: CalendarInfo[];
 }
 
 const defaults: StoreSchema = {
@@ -21,6 +23,8 @@ const defaults: StoreSchema = {
   },
   meetingCache: [],
   encryptedTokens: {},
+  accounts: [],
+  calendars: [],
 };
 
 export const store = new Store<StoreSchema>({ defaults });

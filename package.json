@@ -21,7 +21,9 @@
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
     "electron-store": "^8.2.0",
-    "menubar": "^9.4.0"
+    "googleapis": "^171.4.0",
+    "menubar": "^9.4.0",
+    "pkce-challenge": "^6.0.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "^3.0.0",
