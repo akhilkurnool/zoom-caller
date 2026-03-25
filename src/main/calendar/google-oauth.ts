@@ -1,7 +1,12 @@
 import { shell } from 'electron';
 import * as http from 'http';
 import * as crypto from 'crypto';
-import pkceChallengeModule from 'pkce-challenge';
+// PKCE challenge using Node built-in crypto (avoids ESM-only pkce-challenge package)
+function generatePkce() {
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  return { code_verifier: verifier, code_challenge: challenge };
+}
 import { google } from 'googleapis';
 import type { AddressInfo } from 'net';
 import { saveToken } from '../safe-tokens';
@@ -9,6 +14,7 @@ import { store } from '../store';
 import type { AccountInfo } from '../../shared/types';
 
 export const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+export const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 
 /**
  * Initiate the Google OAuth 2.0 PKCE flow for desktop apps (RFC 8252).
@@ -24,8 +30,7 @@ export async function startGoogleOAuthFlow(): Promise<{
   expiryDate: number;
 }> {
   // 1. Generate PKCE pair
-  const pkce = await pkceChallengeModule();
-  const { code_verifier, code_challenge } = pkce;
+  const { code_verifier, code_challenge } = generatePkce();
 
   // 2. Generate state for CSRF protection
   const state = crypto.randomBytes(16).toString('hex');
@@ -37,6 +42,14 @@ export async function startGoogleOAuthFlow(): Promise<{
     const server = http.createServer(async (req, res) => {
       try {
         const reqUrl = new URL(req.url ?? '/', `http://127.0.0.1`);
+
+        // Ignore non-callback requests (favicon, etc.)
+        if (!reqUrl.pathname.startsWith('/callback')) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+
         const returnedState = reqUrl.searchParams.get('state');
         const code = reqUrl.searchParams.get('code');
         const error = reqUrl.searchParams.get('error');
@@ -137,12 +150,16 @@ export async function startGoogleOAuthFlow(): Promise<{
       const redirectUri = `http://127.0.0.1:${port}/callback`;
 
       // 4. Create OAuth2 client (no client secret for PKCE desktop flow)
-      oauth2Client = new google.auth.OAuth2(CLIENT_ID, undefined, redirectUri);
+      oauth2Client = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET, redirectUri);
 
       // 5. Generate auth URL
       const authUrl = oauth2Client.generateAuthUrl({
         access_type: 'offline',
-        scope: ['https://www.googleapis.com/auth/calendar.readonly'],
+        scope: [
+          'https://www.googleapis.com/auth/calendar.readonly',
+          'https://www.googleapis.com/auth/userinfo.email',
+          'https://www.googleapis.com/auth/userinfo.profile',
+        ],
         code_challenge,
         code_challenge_method: 'S256',
         state,

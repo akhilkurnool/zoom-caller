@@ -65,6 +65,11 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => {
     loadData();
+    // Refresh when calendar toggles change
+    const cleanup = (window as any).electronAPI.onMeetingsUpdated?.(() => {
+      loadData();
+    });
+    return () => cleanup?.();
   }, []);
 
   const handleSyncNow = async (): Promise<void> => {

@@ -2,11 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // --- Mock googleapis ---
 const mockEventsList = vi.fn();
+const mockCalendarListList = vi.fn();
 vi.mock('googleapis', () => ({
   google: {
     calendar: vi.fn(() => ({
       events: {
         list: (...args: any[]) => mockEventsList(...args),
+      },
+      calendarList: {
+        list: (...args: any[]) => mockCalendarListList(...args),
       },
     })),
   },
@@ -85,15 +89,25 @@ function setupMocks({
   mockStoreData['meetingCache'] = meetingCache;
   mockStoreData['syncState'] = { googleSyncToken: null, lastSyncedAt: null };
 
-  // Token state
-  if (syncToken) {
-    mockTokenStore[`syncToken-user@example.com`] = syncToken;
-  } else {
-    delete mockTokenStore[`syncToken-user@example.com`];
+  // Token state — per-calendar syncToken key format
+  for (const cal of calendars) {
+    const key = `syncToken-${cal.accountEmail}-${cal.id}`;
+    if (syncToken) {
+      mockTokenStore[key] = syncToken;
+    } else {
+      delete mockTokenStore[key];
+    }
   }
 
   // Auth client mock (non-null = authenticated)
   mockCreateAuthClient.mockReturnValue({ setCredentials: vi.fn() });
+
+  // CalendarList response (for fetchCalendarList)
+  mockCalendarListList.mockResolvedValue({
+    data: {
+      items: calendars.map((c) => ({ id: c.id, summary: c.summary })),
+    },
+  });
 
   // Calendar events response
   mockEventsList.mockResolvedValue({
@@ -183,7 +197,7 @@ describe('syncCalendarsForAccount', () => {
     await syncCalendarsForAccount('user@example.com');
 
     // syncToken should be deleted on 410
-    expect(mockDeleteToken).toHaveBeenCalledWith('syncToken-user@example.com');
+    expect(mockDeleteToken).toHaveBeenCalledWith('syncToken-user@example.com-primary');
     // Should have been called twice (initial + retry)
     expect(mockEventsList).toHaveBeenCalledTimes(2);
     // Second call should be full sync (no syncToken)
@@ -250,7 +264,7 @@ describe('syncCalendarsForAccount', () => {
     await syncCalendarsForAccount('user@example.com');
 
     expect(mockSaveToken).toHaveBeenCalledWith(
-      'syncToken-user@example.com',
+      'syncToken-user@example.com-primary',
       'NEXT_SYNC_TOKEN'
     );
   });

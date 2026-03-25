@@ -1,4 +1,4 @@
-import { ipcMain, app } from 'electron';
+import { ipcMain, app, BrowserWindow } from 'electron';
 import { joinMeeting } from './deep-link';
 import { saveToken, loadToken, deleteToken } from './safe-tokens';
 import { store } from './store';
@@ -47,14 +47,26 @@ export function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('calendar:get-meetings', () => {
-    return store.get('meetingCache');
+    const meetings = store.get('meetingCache') as any[];
+    const calendars = store.get('calendars') as any[];
+    const enabledCalendarIds = new Set(
+      calendars.filter((c) => c.enabled).map((c) => c.id)
+    );
+    // Only return meetings from enabled calendars
+    return meetings.filter((m) => enabledCalendarIds.has(m.calendarId));
   });
 
   // Account management
   ipcMain.handle('account:connect-google', async () => {
     const result = await startGoogleOAuthFlow();
-    // Start or restart sync loop after connecting
+    // Immediately sync the new account so calendars and meetings are available
+    await runSyncAll();
+    // Start the background sync loop for future updates
     startSyncLoop();
+    // Notify all windows to refresh
+    BrowserWindow.getAllWindows().forEach((win) => {
+      win.webContents.send('meetings:updated');
+    });
     return result;
   });
 
@@ -63,18 +75,26 @@ export function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('account:remove', async (_event, email: string) => {
-    // Delete tokens
+    // Delete OAuth tokens
     deleteToken(`google-tokens-${email}`);
-    deleteToken(`syncToken-${email}`);
+    // Delete per-calendar syncTokens
+    const calendars = store.get('calendars').filter((c) => c.accountEmail === email);
+    for (const cal of calendars) {
+      deleteToken(`syncToken-${email}-${cal.id}`);
+    }
     // Remove from accounts list
-    const accounts = store.get('accounts').filter((a) => a.email !== email);
-    store.set('accounts', accounts);
+    const remainingAccounts = store.get('accounts').filter((a) => a.email !== email);
+    store.set('accounts', remainingAccounts);
     // Remove meetings for this account
-    const meetings = store.get('meetingCache').filter((m) => m.accountEmail !== email);
-    store.set('meetingCache', meetings);
+    const remainingMeetings = store.get('meetingCache').filter((m) => m.accountEmail !== email);
+    store.set('meetingCache', remainingMeetings);
     // Remove calendars for this account
-    const calendars = store.get('calendars').filter((c) => c.accountEmail !== email);
-    store.set('calendars', calendars);
+    const remainingCalendars = store.get('calendars').filter((c) => c.accountEmail !== email);
+    store.set('calendars', remainingCalendars);
+    // Notify all windows to refresh
+    BrowserWindow.getAllWindows().forEach((win) => {
+      win.webContents.send('meetings:updated');
+    });
   });
 
   // Calendar filtering
@@ -82,13 +102,21 @@ export function registerIpcHandlers(): void {
     return store.get('calendars');
   });
 
-  ipcMain.handle('calendar:set-enabled', (_event, calendarId: string, enabled: boolean) => {
+  ipcMain.handle('calendar:set-enabled', async (_event, calendarId: string, enabled: boolean) => {
     const calendars = store.get('calendars');
     const idx = calendars.findIndex((c) => c.id === calendarId);
     if (idx >= 0) {
       calendars[idx].enabled = enabled;
       store.set('calendars', calendars);
     }
+  });
+
+  // Batch save: update multiple calendars then sync once
+  ipcMain.handle('calendar:save-and-sync', async () => {
+    await runSyncAll();
+    BrowserWindow.getAllWindows().forEach((win) => {
+      win.webContents.send('meetings:updated');
+    });
   });
 
   // Settings window

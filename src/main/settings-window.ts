@@ -23,9 +23,9 @@ export function openSettingsWindow(): void {
   });
 
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    settingsWin.loadURL(process.env['ELECTRON_RENDERER_URL'] + '/settings.html');
+    settingsWin.loadURL(process.env['ELECTRON_RENDERER_URL'] + '/settings/index.html');
   } else {
-    settingsWin.loadFile(join(__dirname, '../renderer/settings.html'));
+    settingsWin.loadFile(join(__dirname, '../renderer/settings/index.html'));
   }
 
   settingsWin.on('closed', () => {

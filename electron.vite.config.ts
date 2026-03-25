@@ -1,9 +1,18 @@
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { config } from 'dotenv'
+
+const dotenvResult = config()
+const GOOGLE_CLIENT_ID = dotenvResult.parsed?.GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || ''
 
 export default defineConfig({
-  main: {},
+  main: {
+    define: {
+      'process.env.GOOGLE_CLIENT_ID': JSON.stringify(GOOGLE_CLIENT_ID),
+      'process.env.GOOGLE_CLIENT_SECRET': JSON.stringify(dotenvResult.parsed?.GOOGLE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '')
+    }
+  },
   preload: {},
   renderer: {
     resolve: {
