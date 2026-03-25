@@ -12,7 +12,9 @@ Every scheduled Zoom meeting rings you like a phone call at the exact start time
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ App runs as a background service (menubar app on macOS) — Phase 1
+- ✓ zoommtg:// deep link mechanism validated as join approach — Phase 1
+- ✓ Secure OAuth token storage via electron safeStorage — Phase 1
 
 ### Active
 
@@ -77,4 +79,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-25 after initialization*
+*Last updated: 2026-03-25 after Phase 1 completion*
