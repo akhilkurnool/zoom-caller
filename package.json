@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "macOS menubar app that turns scheduled Zoom meetings into incoming call-style notifications",
   "main": "./out/main/index.js",
-  "author": "example.com",
+  "author": "Akhil Kurnool",
+  "license": "MIT",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
