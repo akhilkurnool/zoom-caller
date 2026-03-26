@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('calendar:set-enabled', calendarId, enabled),
   saveAndSyncCalendars: () => ipcRenderer.invoke('calendar:save-and-sync'),
 
+  // Sync state
+  getSyncState: () => ipcRenderer.invoke('sync:get-state'),
+
   // Settings window
   openSettings: () => ipcRenderer.send('settings:open'),
 
@@ -49,5 +52,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onMeetingsUpdated: (callback: () => void) => {
     ipcRenderer.on('meetings:updated', callback);
     return () => ipcRenderer.removeListener('meetings:updated', callback);
+  },
+  onMeetingData: (callback: (data: any) => void) => {
+    ipcRenderer.on('meeting:data', (_event, data) => callback(data));
+    return () => ipcRenderer.removeAllListeners('meeting:data');
   },
 });

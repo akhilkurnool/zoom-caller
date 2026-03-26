@@ -56,6 +56,11 @@ vi.mock('../src/main/calendar/gcal-client', () => ({
   createAuthClient: (...args: any[]) => mockCreateAuthClient(...args),
 }));
 
+// --- Mock scheduler (imported by sync.ts for startSyncLoop) ---
+vi.mock('../src/main/scheduler', () => ({
+  scheduleMeetings: vi.fn(),
+}));
+
 // Import after mocks
 import { syncCalendarsForAccount, runSyncAll } from '../src/main/calendar/sync';
 

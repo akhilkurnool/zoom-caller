@@ -1,21 +1,29 @@
 import { safeStorage } from 'electron';
 import { store } from './store';
 
+// electron-store uses dot notation for nested paths, so keys containing
+// dots (e.g. email addresses like "user@example.com") get split incorrectly.
+// We read/write the entire encryptedTokens map to avoid this.
+
 export function saveToken(key: string, value: string): void {
   if (!safeStorage.isEncryptionAvailable()) {
     throw new Error('safeStorage encryption not available');
   }
   const encrypted = safeStorage.encryptString(value);
-  // Buffer -> base64 string for JSON serialization in electron-store
-  store.set(`encryptedTokens.${key}` as any, encrypted.toString('base64'));
+  const tokens = store.get('encryptedTokens');
+  tokens[key] = encrypted.toString('base64');
+  store.set('encryptedTokens', tokens);
 }
 
 export function loadToken(key: string): string | null {
-  const raw = store.get(`encryptedTokens.${key}` as any) as string | undefined;
-  if (!raw) return null;
+  const tokens = store.get('encryptedTokens');
+  const raw = tokens[key];
+  if (!raw || typeof raw !== 'string') return null;
   return safeStorage.decryptString(Buffer.from(raw, 'base64'));
 }
 
 export function deleteToken(key: string): void {
-  store.delete(`encryptedTokens.${key}` as any);
+  const tokens = store.get('encryptedTokens');
+  delete tokens[key];
+  store.set('encryptedTokens', tokens);
 }

@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-// Mock electron-store
+// Mock electron-store — mirrors the real store's schema with encryptedTokens as a flat object
 const mockStore = new Map<string, any>();
 vi.mock('../src/main/store', () => ({
   store: {
@@ -29,6 +29,7 @@ describe('safe-tokens', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockStore.clear();
+    mockStore.set('encryptedTokens', {});
     mockIsEncryptionAvailable.mockReturnValue(true);
   });
 
@@ -39,14 +40,13 @@ describe('safe-tokens', () => {
     saveToken('google-access', 'my-secret-token');
 
     expect(mockEncryptString).toHaveBeenCalledWith('my-secret-token');
-    expect(mockStore.get('encryptedTokens.google-access')).toBe(
-      fakeEncrypted.toString('base64')
-    );
+    const tokens = mockStore.get('encryptedTokens');
+    expect(tokens['google-access']).toBe(fakeEncrypted.toString('base64'));
   });
 
   it('loadToken decrypts base64 back to original', () => {
     const fakeEncrypted = Buffer.from('encrypted-data');
-    mockStore.set('encryptedTokens.google-access', fakeEncrypted.toString('base64'));
+    mockStore.set('encryptedTokens', { 'google-access': fakeEncrypted.toString('base64') });
     mockDecryptString.mockReturnValue('my-secret-token');
 
     const result = loadToken('google-access');

@@ -1,8 +1,10 @@
+import { BrowserWindow } from 'electron';
 import { google } from 'googleapis';
 import { store } from '../store';
 import { createAuthClient } from './gcal-client';
 import { extractZoomFromEvent } from './zoom-extractor';
 import { saveToken, loadToken, deleteToken } from '../safe-tokens';
+import { scheduleMeetings } from '../scheduler';
 import type { MeetingCacheEntry, CalendarInfo, AccountInfo } from '../../shared/types';
 
 let syncIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -48,7 +50,7 @@ export async function fetchCalendarList(accountEmail: string): Promise<void> {
  * and running a full resync. Cancelled events are removed from the
  * meeting cache. Events from disabled calendars are skipped.
  */
-export async function syncCalendarsForAccount(accountEmail: string): Promise<void> {
+export async function syncCalendarsForAccount(accountEmail: string, forceFullSync = false): Promise<void> {
   const auth = createAuthClient(accountEmail);
   if (!auth) {
     return;
@@ -81,7 +83,10 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
   for (const cal of enabledCalendars) {
     try {
       const syncTokenKey = `syncToken-${accountEmail}-${cal.id}`;
-      const existingSyncToken = loadToken(syncTokenKey);
+      const existingSyncToken = forceFullSync ? null : loadToken(syncTokenKey);
+      if (forceFullSync) {
+        deleteToken(syncTokenKey);
+      }
 
       let params: Record<string, any>;
       if (existingSyncToken) {
@@ -89,6 +94,7 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
           calendarId: cal.id,
           syncToken: existingSyncToken,
           singleEvents: true,
+          conferenceDataVersion: 1,
         };
       } else {
         const now = new Date();
@@ -98,9 +104,12 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
           timeMax: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
           singleEvents: true,
           orderBy: 'startTime',
+          conferenceDataVersion: 1,
         };
       }
 
+      const isFullSync = !existingSyncToken;
+      const seenIds = new Set<string>();
       let nextPageToken: string | undefined;
       let nextSyncToken: string | undefined;
 
@@ -120,6 +129,10 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
             continue;
           }
 
+          if (isFullSync && event.id) {
+            seenIds.add(event.id);
+          }
+
           const zoomInfo = extractZoomFromEvent(event as any);
           if (!zoomInfo) continue;
 
@@ -135,6 +148,8 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
             organizer: event.organizer?.email ?? accountEmail,
             calendarId: cal.id,
             accountEmail,
+            description: event.description ?? undefined,
+            attendeeCount: event.attendees?.length ?? undefined,
           };
 
           const existingIdx = meetingCache.findIndex((m) => m.id === entry.id);
@@ -148,6 +163,14 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
         nextPageToken = data.nextPageToken ?? undefined;
         nextSyncToken = data.nextSyncToken ?? undefined;
       } while (nextPageToken);
+
+      // Full sync: remove cached meetings for this calendar that the API
+      // no longer returns (deleted or moved outside the time window)
+      if (isFullSync) {
+        meetingCache = meetingCache.filter(
+          (m) => m.calendarId !== cal.id || m.accountEmail !== accountEmail || seenIds.has(m.id)
+        );
+      }
 
       if (nextSyncToken) {
         saveToken(syncTokenKey, nextSyncToken);
@@ -164,14 +187,17 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
             timeMax: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
             singleEvents: true,
             orderBy: 'startTime',
+            conferenceDataVersion: 1,
           };
           const retryResp = await calendarApi.events.list(retryParams);
           const retryEvents = retryResp.data.items ?? [];
+          const retrySeenIds = new Set<string>();
           for (const event of retryEvents) {
             if (event.status === 'cancelled') {
               meetingCache = meetingCache.filter((entry) => entry.id !== event.id);
               continue;
             }
+            if (event.id) retrySeenIds.add(event.id);
             const zoomInfo = extractZoomFromEvent(event as any);
             if (!zoomInfo) continue;
             const startIso = event.start?.dateTime ?? event.start?.date ?? '';
@@ -185,6 +211,8 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
               organizer: event.organizer?.email ?? accountEmail,
               calendarId: cal.id,
               accountEmail,
+              description: event.description ?? undefined,
+              attendeeCount: event.attendees?.length ?? undefined,
             };
             const existingIdx = meetingCache.findIndex((m) => m.id === entry.id);
             if (existingIdx >= 0) {
@@ -193,6 +221,10 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
               meetingCache.push(entry);
             }
           }
+          // Reconcile: remove stale entries for this calendar
+          meetingCache = meetingCache.filter(
+            (m) => m.calendarId !== cal.id || m.accountEmail !== accountEmail || retrySeenIds.has(m.id)
+          );
           if (retryResp.data.nextSyncToken) {
             saveToken(`syncToken-${accountEmail}-${cal.id}`, retryResp.data.nextSyncToken);
           }
@@ -220,11 +252,11 @@ export async function syncCalendarsForAccount(accountEmail: string): Promise<voi
  * Errors for individual accounts are caught and logged so one failed
  * account doesn't block others.
  */
-export async function runSyncAll(): Promise<void> {
+export async function runSyncAll(forceFullSync = false): Promise<void> {
   const accounts = store.get('accounts') as AccountInfo[];
   await Promise.allSettled(
     accounts.map((account) =>
-      syncCalendarsForAccount(account.email).catch((err) => {
+      syncCalendarsForAccount(account.email, forceFullSync).catch((err) => {
         console.error(`[sync] Failed to sync account ${account.email}:`, err);
       })
     )
@@ -232,24 +264,33 @@ export async function runSyncAll(): Promise<void> {
 }
 
 /**
- * Start the background sync loop — runs every 5 minutes (D-06).
+ * Start the background sync loop — runs every 1 minute.
  * Immediately triggers a sync, then sets up the interval.
+ * Notifies all renderer windows after each sync so the UI stays current.
  */
 export function startSyncLoop(): void {
   // Clear any existing loop
   stopSyncLoop();
 
-  // Run immediately
-  runSyncAll().catch((err) => {
-    console.error('[sync] startSyncLoop initial sync failed:', err);
-  });
+  const syncAndNotify = (): void => {
+    // Always full sync to reliably reconcile deletions and new events
+    runSyncAll(true)
+      .then(() => {
+        scheduleMeetings(store.get('meetingCache') as MeetingCacheEntry[]);
+        BrowserWindow.getAllWindows().forEach((win) => {
+          win.webContents.send('meetings:updated');
+        });
+      })
+      .catch((err) => {
+        console.error('[sync] Periodic sync failed:', err);
+      });
+  };
 
-  // Then every 5 minutes
-  syncIntervalId = setInterval(() => {
-    runSyncAll().catch((err) => {
-      console.error('[sync] Periodic sync failed:', err);
-    });
-  }, 5 * 60 * 1000);
+  // Run immediately
+  syncAndNotify();
+
+  // Then every 1 minute
+  syncIntervalId = setInterval(syncAndNotify, 60 * 1000);
 }
 
 /**

@@ -3,6 +3,8 @@ export interface AppSettings {
   quietHoursEnabled: boolean;
   quietHoursStart: string;  // "HH:MM" 24h format
   quietHoursEnd: string;
+  googleClientId: string;
+  googleClientSecret: string;
 }
 
 export interface SyncState {
@@ -19,6 +21,8 @@ export interface MeetingCacheEntry {
   organizer: string;
   calendarId: string;
   accountEmail: string;    // which Google account owns this meeting
+  description?: string;
+  attendeeCount?: number;
 }
 
 export interface TokenStore {

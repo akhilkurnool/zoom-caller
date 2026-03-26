@@ -22,6 +22,13 @@ export function scheduleMeetings(meetings: MeetingCacheEntry[]): void {
   const now = Date.now();
   const incomingIds = new Set(meetings.map((m) => m.id));
 
+  // Prune dismissed IDs for meetings no longer in the cache (older than 24h)
+  const dismissed = store.get('dismissedMeetings') as string[];
+  const stillRelevant = dismissed.filter((id) => incomingIds.has(id));
+  if (stillRelevant.length !== dismissed.length) {
+    store.set('dismissedMeetings', stillRelevant);
+  }
+
   // Cancel timers for meetings NOT in incomingIds (cancelled meetings per D-13)
   for (const [id, timer] of timers) {
     if (!incomingIds.has(id)) {
@@ -61,11 +68,13 @@ export function scheduleMeetings(meetings: MeetingCacheEntry[]): void {
 
 /**
  * Show a call panel BrowserWindow for a meeting.
- * Deduplicates — will not create a second panel for the same meeting.id (Pitfall 6).
+ * Skips if already dismissed (accepted/declined) or currently showing.
  */
 export function showCallPanel(meeting: MeetingCacheEntry): void {
-  // Deduplicate: skip if panel already showing for this meeting
   if (callPanels.has(meeting.id)) return;
+
+  const dismissed = store.get('dismissedMeetings') as string[];
+  if (dismissed.includes(meeting.id)) return;
 
   const win = createCallPanelWindow(meeting, callPanels.size);
   callPanels.set(meeting.id, win);
@@ -76,10 +85,22 @@ export function showCallPanel(meeting: MeetingCacheEntry): void {
 }
 
 /**
+ * Persist a meeting as dismissed so it never rings again.
+ */
+function dismissMeeting(meetingId: string): void {
+  const dismissed = store.get('dismissedMeetings') as string[];
+  if (!dismissed.includes(meetingId)) {
+    dismissed.push(meetingId);
+    store.set('dismissedMeetings', dismissed);
+  }
+}
+
+/**
  * Close the call panel for a specific meeting ID.
- * Called by IPC handlers when user accepts or declines.
+ * Persists dismissal so it won't ring again on next sync cycle.
  */
 export function closePanelForMeeting(meetingId: string): void {
+  dismissMeeting(meetingId);
   const win = callPanels.get(meetingId);
   if (win && !win.isDestroyed()) {
     win.close();

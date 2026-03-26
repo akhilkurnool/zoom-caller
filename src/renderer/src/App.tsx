@@ -18,21 +18,34 @@ interface AccountInfo {
   addedAt: number;
 }
 
+function dayLabel(startTime: number): string {
+  const now = new Date();
+  const start = new Date(startTime);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today.getTime() + 86400000);
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  if (startDay.getTime() === today.getTime()) return 'Today';
+  if (startDay.getTime() === tomorrow.getTime()) return 'Tomorrow';
+  return '';
+}
+
 function formatMeetingTime(startTime: number): string {
   const now = Date.now();
   const diffMs = startTime - now;
   const diffMin = Math.round(diffMs / 60000);
+  const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(startTime);
+  const day = dayLabel(startTime);
+  const prefix = day ? `${day}, ` : '';
 
   if (diffMin < 0) {
-    // Already started
     const sinceMin = Math.abs(diffMin);
-    if (sinceMin < 60) return `Started ${sinceMin}m ago`;
-    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(startTime);
+    if (sinceMin < 60) return `${prefix}Started ${sinceMin}m ago`;
+    return `${prefix}${timeFmt}`;
   }
 
-  if (diffMin === 0) return 'Starting now';
-  if (diffMin < 60) return `in ${diffMin} min`;
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(startTime);
+  if (diffMin === 0) return `${prefix}Starting now`;
+  if (diffMin < 60) return `${prefix}in ${diffMin} min`;
+  return `${prefix}${timeFmt}`;
 }
 
 export default function App(): React.JSX.Element {
@@ -41,23 +54,28 @@ export default function App(): React.JSX.Element {
   const [syncing, setSyncing] = useState(false);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [lastSynced, setLastSynced] = useState<number | null>(null);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
   const loadData = async (): Promise<void> => {
     try {
-      const [mtgs, accts] = await Promise.all([
+      const [mtgs, accts, syncState] = await Promise.all([
         (window as any).electronAPI.getMeetings(),
         (window as any).electronAPI.getAccounts(),
+        (window as any).electronAPI.getSyncState(),
       ]);
-      // Show only upcoming meetings (within 2 hours from now or already started within 15 min)
+      // Show meetings from 10 min ago to 24 hours ahead
       const now = Date.now();
-      const twoHoursMs = 2 * 60 * 60 * 1000;
-      const fifteenMinMs = 15 * 60 * 1000;
+      const tenMinMs = 10 * 60 * 1000;
+      const twentyFourHoursMs = 24 * 60 * 60 * 1000;
       const upcoming = (mtgs as MeetingCacheEntry[]).filter(
-        (m) => m.startTime > now - fifteenMinMs && m.startTime < now + twoHoursMs
+        (m) => m.startTime > now - tenMinMs && m.startTime < now + twentyFourHoursMs
       );
       upcoming.sort((a, b) => a.startTime - b.startTime);
       setMeetings(upcoming);
       setAccounts(accts as AccountInfo[]);
+      if (syncState?.lastSyncedAt) {
+        setLastSynced(syncState.lastSyncedAt);
+      }
     } catch (err) {
       console.error('Failed to load data:', err);
     }
@@ -65,11 +83,27 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => {
     loadData();
-    // Refresh when calendar toggles change
+    // Refresh when background sync completes or calendar toggles change
     const cleanup = (window as any).electronAPI.onMeetingsUpdated?.(() => {
       loadData();
     });
-    return () => cleanup?.();
+    // Refresh when popup is shown via menubar (fired by executeJavaScript in main)
+    const onMenubarShow = (): void => { loadData(); };
+    window.addEventListener('menubar-show', onMenubarShow);
+    // Track online/offline status
+    const goOffline = (): void => setIsOffline(true);
+    const goOnline = (): void => { setIsOffline(false); loadData(); };
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    // Refresh every 30s so relative times ("in 5 min") stay accurate
+    const timer = setInterval(loadData, 30_000);
+    return () => {
+      cleanup?.();
+      window.removeEventListener('menubar-show', onMenubarShow);
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+      clearInterval(timer);
+    };
   }, []);
 
   const handleSyncNow = async (): Promise<void> => {
@@ -111,156 +145,137 @@ export default function App(): React.JSX.Element {
 
   const hasAccounts = accounts.length > 0;
 
-  const lastSyncedText = lastSynced
-    ? `Last synced: ${formatMeetingTime(lastSynced).replace('in ', 'Just now').replace('Starting now', 'Just now')}`
-    : 'Last synced: Never';
+  const lastSyncedText = (() => {
+    if (!lastSynced) return 'Last synced: Never';
+    const agoMin = Math.round((Date.now() - lastSynced) / 60000);
+    if (agoMin < 1) return 'Last synced: Just now';
+    if (agoMin === 1) return 'Last synced: 1 min ago';
+    if (agoMin < 60) return `Last synced: ${agoMin} mins ago`;
+    return `Last synced: ${Math.floor(agoMin / 60)}h ago`;
+  })();
 
   return (
     <div
       style={{
         fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-        padding: '12px',
         fontSize: '13px',
-        color: '#333',
+        color: 'var(--text)',
         userSelect: 'none',
         WebkitUserSelect: 'none',
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
       }}
     >
-      {/* Header */}
-      <div style={{ fontWeight: 600, marginBottom: '8px', fontSize: '13px' }}>
-        Upcoming Meetings
-      </div>
-
-      {/* Meeting list */}
-      {!hasAccounts ? (
-        <div>
-          <div style={{ color: '#999', padding: '12px 0', textAlign: 'center', fontSize: '12px' }}>
-            No accounts connected
-          </div>
-          <button
-            onClick={handleConnectGoogle}
-            disabled={connectingGoogle}
-            style={{
-              background: '#4285f4',
-              color: 'white',
-              border: 'none',
-              padding: '7px 14px',
-              borderRadius: '4px',
-              cursor: connectingGoogle ? 'not-allowed' : 'pointer',
-              fontSize: '12px',
-              width: '100%',
-              marginBottom: '8px',
-              opacity: connectingGoogle ? 0.7 : 1,
-            }}
-          >
-            {connectingGoogle ? 'Connecting...' : 'Connect Google'}
-          </button>
-        </div>
-      ) : meetings.length === 0 ? (
-        <div style={{ color: '#999', padding: '12px 0', textAlign: 'center', fontSize: '12px' }}>
-          No upcoming Zoom meetings
-        </div>
-      ) : (
-        <div style={{ marginBottom: '8px' }}>
-          {meetings.map((meeting) => (
-            <div
-              key={meeting.id}
-              onClick={() => handleJoinMeeting(meeting)}
-              style={{
-                padding: '8px 6px',
-                borderBottom: '1px solid #f0f0f0',
-                cursor: 'pointer',
-                borderRadius: '4px',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLDivElement).style.background = '#f5f5f5';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLDivElement).style.background = 'transparent';
-              }}
-            >
-              <div
-                style={{
-                  fontWeight: 500,
-                  fontSize: '12px',
-                  marginBottom: '2px',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {meeting.title}
-              </div>
-              <div style={{ fontSize: '11px', color: '#888' }}>
-                {formatMeetingTime(meeting.startTime)}
-                {meeting.organizer && ` · ${meeting.organizer}`}
-              </div>
-            </div>
-          ))}
+      {isOffline && (
+        <div style={{
+          background: '#d32f2f',
+          color: '#fff',
+          fontSize: '11px',
+          textAlign: 'center',
+          padding: '4px 12px',
+          flexShrink: 0,
+        }}>
+          Cannot connect to internet
         </div>
       )}
 
-      <hr style={{ border: 'none', borderTop: '1px solid #e0e0e0', margin: '8px 0' }} />
+      {/* Header */}
+      <div style={{ fontWeight: 600, padding: '12px 12px 8px', fontSize: '13px', flexShrink: 0 }}>
+        Upcoming Meetings
+      </div>
 
-      {/* Sync status and Sync Now button */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '4px',
-        }}
-      >
-        <div style={{ color: '#999', fontSize: '11px' }}>{lastSyncedText}</div>
-        {hasAccounts && (
-          <button
-            onClick={handleSyncNow}
-            disabled={syncing}
-            style={{
-              background: 'none',
-              border: '1px solid #ccc',
-              cursor: syncing ? 'not-allowed' : 'pointer',
-              color: syncing ? '#aaa' : '#555',
-              fontSize: '11px',
-              padding: '2px 8px',
-              borderRadius: '3px',
-            }}
-          >
-            {syncing ? 'Syncing...' : 'Sync Now'}
-          </button>
+      {/* Meeting list — scrollable */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '0 12px', minHeight: 0 }}>
+        {!hasAccounts ? (
+          <div>
+            <div style={{ color: 'var(--text-muted)', padding: '12px 0', textAlign: 'center', fontSize: '12px' }}>
+              No accounts connected
+            </div>
+            <button
+              className="btn-connect"
+              onClick={handleConnectGoogle}
+              disabled={connectingGoogle}
+            >
+              {connectingGoogle ? 'Connecting...' : 'Connect Google'}
+            </button>
+          </div>
+        ) : meetings.length === 0 ? (
+          <div style={{ color: 'var(--text-muted)', padding: '12px 0', textAlign: 'center', fontSize: '12px' }}>
+            No upcoming Zoom meetings
+          </div>
+        ) : (
+          <div>
+            {meetings.map((meeting) => (
+              <div
+                key={meeting.id}
+                className="meeting-row"
+                onClick={() => handleJoinMeeting(meeting)}
+              >
+                <div
+                  style={{
+                    fontWeight: 500,
+                    fontSize: '12px',
+                    marginBottom: '2px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {meeting.title}
+                </div>
+                <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                  {formatMeetingTime(meeting.startTime)}
+                  {meeting.organizer && ` · ${meeting.organizer}`}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
 
-      <hr style={{ border: 'none', borderTop: '1px solid #e0e0e0', margin: '8px 0' }} />
+      {/* Footer — always pinned at bottom */}
+      <div style={{ flexShrink: 0, padding: '0 12px 12px' }}>
+        <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '8px 0' }} />
 
-      {/* Bottom row: Settings + Quit */}
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <button
-          onClick={handleOpenSettings}
+        <div
           style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#555',
-            fontSize: '12px',
-            padding: '4px 0',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '4px',
           }}
         >
-          Settings
-        </button>
-        <button
-          onClick={handleQuit}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#d32f2f',
-            fontSize: '12px',
-            padding: '4px 0',
-          }}
-        >
-          Quit
-        </button>
+          <div style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{lastSyncedText}</div>
+          {hasAccounts && (
+            <button
+              className="btn-sync"
+              onClick={handleSyncNow}
+              disabled={syncing}
+            >
+              {syncing ? 'Syncing...' : 'Sync Now'}
+            </button>
+          )}
+        </div>
+
+        <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '8px 0' }} />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button className="btn-footer btn-settings" onClick={handleOpenSettings}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Settings
+          </button>
+          <button className="btn-footer btn-quit" onClick={handleQuit}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+              <line x1="12" y1="2" x2="12" y2="12" />
+            </svg>
+            Quit
+          </button>
+        </div>
       </div>
     </div>
   );

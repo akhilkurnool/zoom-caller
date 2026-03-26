@@ -11,10 +11,15 @@ import { google } from 'googleapis';
 import type { AddressInfo } from 'net';
 import { saveToken } from '../safe-tokens';
 import { store } from '../store';
-import type { AccountInfo } from '../../shared/types';
+import type { AccountInfo, AppSettings } from '../../shared/types';
 
-export const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
-export const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
+export function getGoogleClientId(): string {
+  return (store.get('settings') as AppSettings).googleClientId || '';
+}
+
+export function getGoogleClientSecret(): string {
+  return (store.get('settings') as AppSettings).googleClientSecret || '';
+}
 
 /**
  * Initiate the Google OAuth 2.0 PKCE flow for desktop apps (RFC 8252).
@@ -150,7 +155,7 @@ export async function startGoogleOAuthFlow(): Promise<{
       const redirectUri = `http://127.0.0.1:${port}/callback`;
 
       // 4. Create OAuth2 client (no client secret for PKCE desktop flow)
-      oauth2Client = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET, redirectUri);
+      oauth2Client = new google.auth.OAuth2(getGoogleClientId(), getGoogleClientSecret(), redirectUri);
 
       // 5. Generate auth URL
       const authUrl = oauth2Client.generateAuthUrl({

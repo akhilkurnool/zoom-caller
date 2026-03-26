@@ -20,7 +20,7 @@ export function createCallPanelWindow(
 
   const win = new BrowserWindow({
     width: 360,
-    height: 240,
+    height: 320,
     frame: false,
     transparent: false,
     alwaysOnTop: true,
@@ -43,20 +43,29 @@ export function createCallPanelWindow(
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
   // Center horizontally, upper quarter vertically; stack additional panels below (D-05)
-  const offset = panelOffset * 250;
+  const offset = panelOffset * 330;
   win.setPosition(
     Math.round(width / 2 - 180),    // center x (window width 360)
     Math.round(height * 0.25) + offset
   );
 
   // Pass meeting data as URL query params (Approach A from research — TRIG-03)
+  // Keep only short/essential fields in the URL
   const params = new URLSearchParams({
-    eventId: meeting.id,                   // calendar event ID — used by scheduler to track panels
-    meetingId: meeting.zoomMeetingId,      // Zoom meeting ID — used for zoommtg:// join
+    eventId: meeting.id,
+    meetingId: meeting.zoomMeetingId,
     title: meeting.title,
     organizer: meeting.organizer,
     startTime: String(meeting.startTime),
     password: meeting.zoomPassword ?? '',
+  });
+
+  // Send full meeting data (including long description) via IPC after load
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.send('meeting:data', {
+      description: meeting.description ?? '',
+      attendeeCount: meeting.attendeeCount ?? 0,
+    });
   });
 
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {

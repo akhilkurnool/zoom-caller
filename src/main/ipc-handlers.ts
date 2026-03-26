@@ -54,7 +54,7 @@ export function registerIpcHandlers(): void {
 
   // Calendar sync
   ipcMain.handle('calendar:sync-now', async () => {
-    await runSyncAll();
+    await runSyncAll(true);
     // Reschedule timers after sync (D-13)
     scheduleMeetings(store.get('meetingCache') as MeetingCacheEntry[]);
   });
@@ -134,6 +134,11 @@ export function registerIpcHandlers(): void {
     BrowserWindow.getAllWindows().forEach((win) => {
       win.webContents.send('meetings:updated');
     });
+  });
+
+  // Sync state
+  ipcMain.handle('sync:get-state', () => {
+    return store.get('syncState');
   });
 
   // Settings window

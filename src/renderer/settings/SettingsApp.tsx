@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import AccountsTab from './pages/AccountsTab';
 import CalendarsTab from './pages/CalendarsTab';
+import CredentialsTab from './pages/CredentialsTab';
 
-type Tab = 'accounts' | 'calendars';
+type Tab = 'accounts' | 'calendars' | 'credentials';
 
 export default function SettingsApp(): React.JSX.Element {
   const [tab, setTab] = useState<Tab>('accounts');
@@ -41,8 +42,13 @@ export default function SettingsApp(): React.JSX.Element {
         <button onClick={() => setTab('calendars')} style={tabButtonStyle(tab === 'calendars')}>
           Calendars
         </button>
+        <button onClick={() => setTab('credentials')} style={tabButtonStyle(tab === 'credentials')}>
+          Credentials
+        </button>
       </div>
-      {tab === 'accounts' ? <AccountsTab /> : <CalendarsTab />}
+      {tab === 'accounts' && <AccountsTab />}
+      {tab === 'calendars' && <CalendarsTab />}
+      {tab === 'credentials' && <CredentialsTab />}
     </div>
   );
 }

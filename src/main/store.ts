@@ -8,6 +8,7 @@ interface StoreSchema {
   encryptedTokens: TokenStore;
   accounts: AccountInfo[];
   calendars: CalendarInfo[];
+  dismissedMeetings: string[];
 }
 
 const defaults: StoreSchema = {
@@ -16,6 +17,8 @@ const defaults: StoreSchema = {
     quietHoursEnabled: false,
     quietHoursStart: '22:00',
     quietHoursEnd: '08:00',
+    googleClientId: '',
+    googleClientSecret: '',
   },
   syncState: {
     googleSyncToken: null,
@@ -25,6 +28,7 @@ const defaults: StoreSchema = {
   encryptedTokens: {},
   accounts: [],
   calendars: [],
+  dismissedMeetings: [],
 };
 
 export const store = new Store<StoreSchema>({ defaults });

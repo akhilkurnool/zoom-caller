@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './CallPanel.css';
 import ringtoneUrl from './ringtone.wav';
 
@@ -7,22 +7,40 @@ declare global {
     electronAPI: {
       acceptMeeting: (eventId: string, meetingId: string, password?: string) => Promise<void>;
       declineMeeting: (eventId: string) => Promise<void>;
+      onMeetingData?: (callback: (data: { description: string; attendeeCount: number }) => void) => () => void;
     };
   }
 }
 
+function stripHtml(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#?\w+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function CallPanel(): React.JSX.Element {
   const params = new URLSearchParams(window.location.search);
-  const eventId = params.get('eventId') ?? '';       // calendar event ID for panel tracking
-  const meetingId = params.get('meetingId') ?? '';    // Zoom meeting ID for join
+  const eventId = params.get('eventId') ?? '';
+  const meetingId = params.get('meetingId') ?? '';
   const password = params.get('password') ?? '';
   const title = params.get('title') ?? 'Zoom Meeting';
   const organizer = params.get('organizer') ?? '';
   const startTime = params.get('startTime') ?? '';
 
+  const [description, setDescription] = useState('');
+  const [attendeeCount, setAttendeeCount] = useState(0);
+
   const formattedTime = startTime
     ? new Date(Number(startTime)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
     : '';
+
+  const plainDescription = stripHtml(description);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,9 +64,7 @@ export function CallPanel(): React.JSX.Element {
     const audio = new Audio(ringtoneUrl);
     audio.loop = true;
     audioRef.current = audio;
-    audio.play().catch(() => {
-      // Autoplay may be blocked in some environments; silently ignore
-    });
+    audio.play().catch(() => {});
 
     // Auto-dismiss after 60 seconds (D-07)
     timerRef.current = setTimeout(() => {
@@ -56,11 +72,16 @@ export function CallPanel(): React.JSX.Element {
       window.electronAPI.declineMeeting(eventId).catch(() => {});
     }, 60_000);
 
+    // Receive meeting data (description, attendeeCount) via IPC
+    const cleanupData = window.electronAPI.onMeetingData?.((data) => {
+      if (data.description) setDescription(data.description);
+      if (data.attendeeCount) setAttendeeCount(data.attendeeCount);
+    });
+
     return () => {
       stopAudio();
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      if (timerRef.current) clearTimeout(timerRef.current);
+      cleanupData?.();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -82,8 +103,14 @@ export function CallPanel(): React.JSX.Element {
       </div>
       <div className="meeting-info">
         <h2 title={title}>{title}</h2>
-        {organizer && <p className="organizer">{organizer}</p>}
-        {formattedTime && <p className="time">{formattedTime}</p>}
+        <p className="meeting-meta">
+          {organizer && <span>{organizer}</span>}
+          {formattedTime && <span>{formattedTime}</span>}
+          {attendeeCount > 0 && <span>{attendeeCount} participant{attendeeCount !== 1 ? 's' : ''}</span>}
+        </p>
+        {plainDescription && (
+          <p className="description" title={plainDescription}>{plainDescription}</p>
+        )}
       </div>
       <div className="actions">
         <div className="action-item">

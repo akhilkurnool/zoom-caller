@@ -1,7 +1,7 @@
 import { google } from 'googleapis';
 import type { OAuth2Client } from 'google-auth-library';
 import { loadToken, saveToken } from '../safe-tokens';
-import { CLIENT_ID, CLIENT_SECRET } from './google-oauth';
+import { getGoogleClientId, getGoogleClientSecret } from './google-oauth';
 
 /**
  * Create an authenticated OAuth2Client for the given Google account.
@@ -23,7 +23,7 @@ export function createAuthClient(accountEmail: string): OAuth2Client | null {
     return null;
   }
 
-  const auth = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET);
+  const auth = new google.auth.OAuth2(getGoogleClientId(), getGoogleClientSecret());
   auth.setCredentials(storedTokens);
 
   // Auto-refresh: when googleapis silently refreshes the access token,

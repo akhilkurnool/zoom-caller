@@ -11,7 +11,7 @@ vi.mock('electron', () => ({
     on: vi.fn(),
     close: vi.fn(),
     isDestroyed: vi.fn(() => false),
-    webContents: { send: vi.fn() },
+    webContents: { send: vi.fn(), on: vi.fn() },
   })),
   screen: {
     getPrimaryDisplay: vi.fn(() => ({ workAreaSize: { width: 1440, height: 900 } })),
@@ -25,9 +25,14 @@ vi.mock('@electron-toolkit/utils', () => ({
 }));
 
 // Mock the store
+const mockStoreData: Record<string, any> = {
+  meetingCache: [],
+  dismissedMeetings: [],
+};
 vi.mock('../src/main/store', () => ({
   store: {
-    get: vi.fn(() => []),
+    get: vi.fn((key: string) => mockStoreData[key] ?? []),
+    set: vi.fn((key: string, value: any) => { mockStoreData[key] = value; }),
   },
 }));
 
@@ -62,8 +67,7 @@ describe('scheduleMeetings', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
-    // Reset scheduler state between tests by re-running with empty array
-    // (clears any existing timers)
+    mockStoreData.dismissedMeetings = [];
     scheduleMeetings([]);
   });
 
@@ -153,10 +157,8 @@ describe('showCallPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
-    // Reset all internal state: clear timers and close any open panels
+    mockStoreData.dismissedMeetings = [];
     scheduleMeetings([]);
-    // Close any panels that were opened in prior tests by invoking
-    // closePanelForMeeting for known IDs — then advance timers to trigger close events
     closePanelForMeeting('future-001');
     closePanelForMeeting('grace-001');
     closePanelForMeeting('timer-fire-001');
@@ -164,6 +166,7 @@ describe('showCallPanel', () => {
     closePanelForMeeting('close-001');
     vi.useRealTimers();
     vi.clearAllMocks();
+    mockStoreData.dismissedMeetings = [];
   });
 
   it('deduplicates — does not create second panel for same meeting', () => {
@@ -179,6 +182,7 @@ describe('closePanelForMeeting', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
+    mockStoreData.dismissedMeetings = [];
     scheduleMeetings([]);
     closePanelForMeeting('future-001');
     closePanelForMeeting('grace-001');
@@ -187,6 +191,7 @@ describe('closePanelForMeeting', () => {
     closePanelForMeeting('close-001');
     vi.useRealTimers();
     vi.clearAllMocks();
+    mockStoreData.dismissedMeetings = [];
   });
 
   it('destroys the window and removes from map', () => {
@@ -205,6 +210,7 @@ describe('closePanelForMeeting', () => {
 describe('registerSleepWakeHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockStoreData.dismissedMeetings = [];
   });
 
   it('registers powerMonitor resume listener', () => {
